@@ -27,7 +27,7 @@ results = client.search.search(org.id, "products", query="wireless headphones")
 for hit in results.results:
     print(hit.id, hit.explanation)
 
-# Close the loop: tell Relevan what happened to a result.
+# Required: tell Relevan what happened to a result.
 client.beta.send_feedback(
     org.id,
     "products",
@@ -38,9 +38,19 @@ client.beta.send_feedback(
 )
 ```
 
-An agent can also grade the whole search once per query with a
-`search_judgment`, with optional per-result grades from 0 (not useful) to 2
-(very useful):
+Feedback is a required part of each Relevan integration, on every plan. An
+app that people use sends a `click`, with `object_id` and `position`, when a
+user clicks a result. It sends a `conversion` when the user completes the
+action that the result was for, such as a purchase or a hire. A click is a
+weak signal: Relevan uses it only as a positive signal and corrects for its
+position. A conversion is the strong signal, so send both from your server.
+Relevan records feedback on every plan. On the Small Business plan and above,
+the learning loop trains a ranking model of the index from it, and on the
+Growth plan and above that model also ranks the searches.
+
+An agent that uses the results itself grades the whole search once per query
+with a `search_judgment`, with optional per-result grades from 0 (not useful)
+to 2 (very useful):
 
 ```python
 client.beta.send_feedback(
@@ -118,6 +128,10 @@ Endpoints under the API's `/v1-beta` path are exposed under `client.beta`
 and documented as beta in their docstrings. **Their contract may change
 without warning** — each call emits a `RelevanBetaWarning` so this is
 visible at the call site, not just in documentation.
+
+`client.beta.send_feedback` is under `client.beta` only because the API path
+is `/v1-beta`. The feedback endpoint is supported and in production, and every
+integration must send feedback. The warning is not a reason to leave it out.
 
 ```python
 import warnings
