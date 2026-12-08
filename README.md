@@ -42,8 +42,9 @@ Feedback is a required part of each Relevan integration, on every plan. An
 app that people use sends a `click`, with `object_id` and `position`, when a
 user clicks a result. It sends a `conversion` when the user completes the
 action that the result was for, such as a purchase or a hire. A click is a
-weak signal: Relevan uses it only as a positive signal and corrects for its
-position. A conversion is the strong signal, so send both from your server.
+weak signal: it can only count for a result, and Relevan stores its position,
+because users click the top results more. A conversion is the strong signal,
+so send both from your server.
 Relevan records feedback on every plan. On the Small Business plan and above,
 the learning loop trains a ranking model of the index from it, and on the
 Growth plan and above that model also ranks the searches.
