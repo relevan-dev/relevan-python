@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.2.2 - Unreleased
+
+- `client.beta.send_feedback`, sync and async, no longer emits
+  `RelevanBetaWarning`. Feedback is a required part of each integration, and
+  the warning on every call read as "optional". The feedback endpoint is
+  supported and in production.
+- `RelevanBetaWarning` is deprecated. No call emits it. It stays importable
+  for this release, so code that filters it keeps working, and the next minor
+  release removes it.
+
 ## 0.2.1 - 2026-11-29
 
 - Each request sends `User-Agent: relevan-python/<version>` instead of the

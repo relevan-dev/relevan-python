@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any, Literal, TypedDict
 
-from .._beta import warn_beta
 from .._generated.api.feedback import post_v_1_beta_org_id_indexes_index_name_feedback
 from .._generated.client import AuthenticatedClient
 from .._generated.models.feedback_request import FeedbackRequest
@@ -76,8 +75,7 @@ def _feedback_request(
 class Beta:
     """Endpoints under the API's `/v1-beta` path.
 
-    **Beta.** These endpoints' contracts may change without warning. Every
-    call here emits a `relevan.RelevanBetaWarning`.
+    **Beta.** These endpoints' contracts may change before they move to `/v1`.
     """
 
     def __init__(self, client: AuthenticatedClient) -> None:
@@ -151,7 +149,6 @@ class Beta:
             ...     position=0,
             ... )
         """
-        warn_beta("beta.send_feedback")
         body = _feedback_request(
             action_name,
             source,
@@ -195,7 +192,6 @@ class AsyncBeta:
         description: str | Unset = UNSET,
     ) -> MessageResponse:
         """Async version of `Beta.send_feedback`."""
-        warn_beta("beta.send_feedback")
         body = _feedback_request(
             action_name,
             source,
