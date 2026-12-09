@@ -5,7 +5,7 @@ Python client for the [Relevan](https://relevan.dev) search API.
 - Typed, generated from Relevan's live OpenAPI 3.1 spec (`GET /openapi`).
 - Sync and async clients with the same method surface.
 - Retries on rate limits, honoring the server's `Retry-After` header.
-- Beta endpoints are grouped under `client.beta` and warn on every call.
+- Beta endpoints are grouped under `client.beta`.
 
 ## Install
 
@@ -126,19 +126,15 @@ holds the org's current `RateLimit-*` snapshot (`.limit`, `.remaining`,
 ## Beta endpoints
 
 Endpoints under the API's `/v1-beta` path are exposed under `client.beta`
-and documented as beta in their docstrings. **Their contract may change
-without warning** — each call emits a `RelevanBetaWarning` so this is
-visible at the call site, not just in documentation.
+and documented as beta in their docstrings. Their contract may change before
+they move to `/v1`.
 
 `client.beta.send_feedback` is under `client.beta` only because the API path
 is `/v1-beta`. The feedback endpoint is supported and in production, and every
-integration must send feedback. The warning is not a reason to leave it out.
+integration must send feedback. It emits no warning.
 
-```python
-import warnings
-
-warnings.simplefilter("once", category=None)  # or filter RelevanBetaWarning specifically
-```
+`RelevanBetaWarning` is deprecated. No call emits it since 0.2.2, and the
+next minor release removes it.
 
 ## Integrations
 

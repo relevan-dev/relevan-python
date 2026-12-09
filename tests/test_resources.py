@@ -1,10 +1,9 @@
 import json
 
 import httpx
-import pytest
 import respx
 
-from relevan import Client, RelevanBetaWarning
+from relevan import Client
 
 BASE_URL = "https://api.dev.relevan.dev"
 
@@ -119,20 +118,19 @@ def test_send_feedback_serializes_a_search_judgment() -> None:
     )
     client = Client(api_key="relevan_test", base_url=BASE_URL)
 
-    with pytest.warns(RelevanBetaWarning):
-        client.beta.send_feedback(
-            "org-1",
-            "products",
-            action_name="search_judgment",
-            source="eval",
-            query_id="query-1",
-            grade=1,
-            results=[
-                {"object_id": "sku-1", "grade": 2, "position": 0},
-                {"object_id": "sku-2", "grade": 0},
-            ],
-            description="The user wanted boots.",
-        )
+    client.beta.send_feedback(
+        "org-1",
+        "products",
+        action_name="search_judgment",
+        source="eval",
+        query_id="query-1",
+        grade=1,
+        results=[
+            {"object_id": "sku-1", "grade": 2, "position": 0},
+            {"object_id": "sku-2", "grade": 0},
+        ],
+        description="The user wanted boots.",
+    )
 
     assert json.loads(route.calls.last.request.content) == {
         "actionName": "search_judgment",

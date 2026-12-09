@@ -21,8 +21,8 @@
 - Send each feedback with the `query_id` of the search that returned its `object_id`. An unknown or expired `query_id`, a `query_id` from another index, or a result that the search did not return gets a 400 (`RelevanAPIError`), except on a `conversion`.
 - `client.usage.get(org_id)` gives the plan's storage cap and the storage that remains. Read it before a large upload.
 - A library built on this client passes its own name: `Client(integration="<name>/<version>")`. The default is `python/<version>`.
-- Anything under `client.beta` may change without notice; each call emits a `RelevanBetaWarning`.
-- `send_feedback` is under `client.beta` only because the API path is `/v1-beta`. The feedback endpoint is supported and in production. The warning is not a reason to leave feedback out.
+- Anything under `client.beta` may change before it moves to `/v1`. No call emits a warning. `RelevanBetaWarning` is deprecated, and the next minor release removes it.
+- `send_feedback` is under `client.beta` only because the API path is `/v1-beta`. The feedback endpoint is supported and in production.
 
 ## Integrations
 
