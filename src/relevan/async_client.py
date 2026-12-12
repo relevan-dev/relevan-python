@@ -42,7 +42,7 @@ class AsyncClient:
     Example:
         >>> async with AsyncClient() as client:
         ...     org = (await client.organizations.list())[0]
-        ...     await client.search.search(org.id, "products", query="wireless headphones")
+        ...     await client.search.search(org.slug, "products", query="wireless headphones")
     """
 
     def __init__(

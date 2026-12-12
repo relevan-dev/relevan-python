@@ -79,7 +79,7 @@ it:
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `index` | `hermes-notes` | The index to search |
-| `org_id` | your first organization | The Relevan organization |
+| `org_id` | the slug of your first organization | The slug of the Relevan organization, such as `acme`. The organization ID also works. |
 | `base_url` | `https://api.relevan.dev` | The API URL |
 | `recall_size` | `5` | Results recalled before each turn |
 | `auto_feedback` | `true` | Send feedback for results the reply used |

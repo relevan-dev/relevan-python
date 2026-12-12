@@ -30,7 +30,7 @@ def _client_and_org(config: dict[str, Any]) -> tuple[Any, str]:
     if not key:
         raise SystemExit(f"{API_KEY_ENV} is not set. Run: hermes memory setup")
     client = make_client(key, base_url=str(config.get("base_url") or DEFAULT_BASE_URL))
-    org_id = str(config.get("org_id") or "") or client.organizations.list()[0].id
+    org_id = str(config.get("org_id") or "") or client.organizations.list()[0].slug
     return client, org_id
 
 

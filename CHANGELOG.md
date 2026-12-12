@@ -11,6 +11,10 @@ All notable changes to this project are documented in this file.
 - `RelevanBetaWarning` is deprecated. No call emits it. It stays importable
   for this release, so code that filters it keeps working, and the next minor
   release removes it.
+- The `org_id` argument of each method takes the organization slug, such as
+  `"acme"`. The organization ID also works. The docstrings, the README,
+  `llms.txt`, and the Hermes integration now use `org.slug` from
+  `client.organizations.list()`.
 
 ## 0.2.1 - 2026-11-29
 

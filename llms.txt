@@ -13,7 +13,7 @@
 ## Notes for an agent using this package
 
 - `Client()` / `AsyncClient()` read `RELEVAN_API_KEY` from the environment; pass `api_key=` to override.
-- Call `client.organizations.list()` once to resolve `orgId` before calling any other method.
+- Call `client.organizations.list()` once, and pass the `slug` of the organization (such as `"acme"`) as `org_id` to each other method. The organization ID also works.
 - `client.search.search(...)` returns `search_context.query_id` — pass it to `client.beta.send_feedback(...)` after acting on a result. Feedback is a required part of each Relevan integration, on every plan, not an optional step.
 - An app that people use keeps the `query_id` of each search through to its UI. Its server sends `action_name="click"` with `object_id` and `position` when a user clicks a result, and `action_name="conversion"` when the user completes the action that the result was for, such as a purchase or a hire. A click is a weak signal: it can only count for a result, and Relevan stores its position, because users click the top results more. A conversion is the strong signal, so send both.
 - An agent that uses the results itself sends one `action_name="search_judgment"` for each search, and `llm_judgment` for a single result that it uses.

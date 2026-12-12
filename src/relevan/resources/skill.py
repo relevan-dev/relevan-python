@@ -20,7 +20,7 @@ class Skill:
         names.
 
         Args:
-            org_id: The organization's id or slug.
+            org_id: Organization slug (or ID), such as `"acme"`.
             index_name: The index's URL-safe name.
 
         Returns:

@@ -16,8 +16,8 @@ class Organizations:
         """List the organizations the caller's API key can access.
 
         An org-scoped API key always resolves to exactly one organization.
-        Call this first to get the `orgId` (either `.id` or `.slug` works)
-        used by every other method.
+        Call this first. Pass the organization's `.slug`, such as `"acme"`,
+        as the `org_id` of every other method. The `.id` also works.
 
         Returns:
             The accessible organizations.
@@ -27,7 +27,8 @@ class Organizations:
 
         Example:
             >>> org = client.organizations.list()[0]
-            >>> org.id
+            >>> org.slug
+        'acme'
         """
         response = get_v1_organizations.sync_detailed(client=self._client)
         return unwrap_list(response, item_type=Organization, endpoint="organizations.list")

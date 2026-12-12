@@ -123,7 +123,7 @@ class Beta:
         results of several searches.
 
         Args:
-            org_id: The organization's id or slug.
+            org_id: Organization slug (or ID), such as `"acme"`.
             index_name: The index's URL-safe name.
             action_name: `"click"`, `"llm_judgment"`, `"search_judgment"`, or `"conversion"`.
             source: `"production"` (the API default) for real traffic, or `"eval"`
