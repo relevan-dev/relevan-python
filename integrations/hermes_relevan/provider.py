@@ -195,7 +195,7 @@ class RelevanMemoryProvider(MemoryProvider):
 
     def _org(self) -> str:
         if not self._org_id:
-            self._org_id = self._client.organizations.list()[0].id
+            self._org_id = self._client.organizations.list()[0].slug
         return self._org_id
 
     def _search(self, query: str, size: int, session_id: str) -> _Search:
