@@ -21,15 +21,15 @@ from relevan import Client
 client = Client()  # reads RELEVAN_API_KEY from the environment
 
 org = client.organizations.list()[0]
-skill_doc = client.skill.get(org.id, "products")  # read once before querying an index
+skill_doc = client.skill.get(org.slug, "products")  # read once before querying an index
 
-results = client.search.search(org.id, "products", query="wireless headphones")
+results = client.search.search(org.slug, "products", query="wireless headphones")
 for hit in results.results:
     print(hit.id, hit.explanation)
 
 # Required: tell Relevan what happened to a result.
 client.beta.send_feedback(
-    org.id,
+    org.slug,
     "products",
     action_name="click",
     query_id=results.search_context.query_id,
@@ -37,6 +37,9 @@ client.beta.send_feedback(
     position=0,
 )
 ```
+
+The first argument of each method is the organization. Pass its slug, such
+as `"acme"`. The organization ID also works.
 
 Feedback is a required part of each Relevan integration, on every plan. An
 app that people use sends a `click`, with `object_id` and `position`, when a
@@ -55,7 +58,7 @@ to 2 (very useful):
 
 ```python
 client.beta.send_feedback(
-    org.id,
+    org.slug,
     "products",
     action_name="search_judgment",
     query_id=results.search_context.query_id,
@@ -73,8 +76,8 @@ API rejects a `query_id` that is unknown, older than 7 days, or from another
 index, and an `object_id` that the search did not return, with a 400, and
 `send_feedback` raises `RelevanAPIError`. A `conversion` is not checked.
 
-Before you filter a search, `client.search.filter_values(org.id, "products")`
-lists the values each filterable field holds. `client.usage.get(org.id)` shows
+Before you filter a search, `client.search.filter_values(org.slug, "products")`
+lists the values each filterable field holds. `client.usage.get(org.slug)` shows
 where the organization stands against its plan's storage cap.
 
 The async client mirrors this exactly:
@@ -84,7 +87,7 @@ from relevan import AsyncClient
 
 async with AsyncClient() as client:
     org = (await client.organizations.list())[0]
-    results = await client.search.search(org.id, "products", query="wireless headphones")
+    results = await client.search.search(org.slug, "products", query="wireless headphones")
 ```
 
 ## Authentication

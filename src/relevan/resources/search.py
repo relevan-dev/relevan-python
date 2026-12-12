@@ -90,7 +90,7 @@ class Search:
         server sent one.
 
         Args:
-            org_id: The organization's id or slug.
+            org_id: Organization slug (or ID), such as `"acme"`.
             index_name: The index's URL-safe name.
             query: The search query text.
             filters: Exact-match or `gte`/`lte` range filters, ANDed together.
@@ -145,7 +145,7 @@ class Search:
         against the rate limit and the monthly quota.
 
         Args:
-            org_id: The organization's id or slug.
+            org_id: Organization slug (or ID), such as `"acme"`.
             index_name: The index's URL-safe name.
             fields: The fields to list. Defaults to every filterable field.
             size: The most values to return for each field (default 20, max 100).

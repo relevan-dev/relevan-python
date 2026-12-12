@@ -30,7 +30,7 @@ class Indexes:
         """List the indexes in an organization.
 
         Args:
-            org_id: The organization's id or slug.
+            org_id: Organization slug (or ID), such as `"acme"`.
             page: Page number, when paginating.
             limit: Page size, when paginating.
 
@@ -46,7 +46,7 @@ class Indexes:
         """Get one index by name.
 
         Args:
-            org_id: The organization's id or slug.
+            org_id: Organization slug (or ID), such as `"acme"`.
             index_name: The index's URL-safe name.
 
         Returns:
@@ -68,7 +68,7 @@ class Indexes:
         """Create a new index.
 
         Args:
-            org_id: The organization's id or slug.
+            org_id: Organization slug (or ID), such as `"acme"`.
             name: URL-safe index name (lowercase alphanumeric + hyphens), unique within the org.
             display_name: Display name shown in the console UI.
             description: A human-readable description of the index.

@@ -58,7 +58,7 @@ class Documents:
         """Create a document. Every field in `content` must be declared in the index mapping.
 
         Args:
-            org_id: The organization's id or slug.
+            org_id: Organization slug (or ID), such as `"acme"`.
             index_name: The index's URL-safe name.
             id: Caller-supplied document id, unique within the index.
             content: The document's field values, matching the index mapping.
@@ -92,7 +92,7 @@ class Documents:
         """Ingest up to 1000 documents in one call.
 
         Args:
-            org_id: The organization's id or slug.
+            org_id: Organization slug (or ID), such as `"acme"`.
             index_name: The index's URL-safe name.
             documents: `(id, content)` pairs, up to 1000 per call.
         """

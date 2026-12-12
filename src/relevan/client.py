@@ -42,7 +42,7 @@ class Client:
     Example:
         >>> client = Client()
         >>> org = client.organizations.list()[0]
-        >>> client.search.search(org.id, "products", query="wireless headphones")
+        >>> client.search.search(org.slug, "products", query="wireless headphones")
     """
 
     def __init__(

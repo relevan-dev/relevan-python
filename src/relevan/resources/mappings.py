@@ -47,7 +47,7 @@ class Mappings:
         """Deploy a new mapping revision, defining the index's fields and how each is used.
 
         Args:
-            org_id: The organization's id or slug.
+            org_id: Organization slug (or ID), such as `"acme"`.
             index_name: The index's URL-safe name.
             fields: Field mappings by field name, e.g. `{"name": {"use": ["searchable"]},
                 "price": {"use": ["filterable"], "kind": "number"}}`.

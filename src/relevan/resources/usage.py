@@ -19,7 +19,7 @@ class UsageResource:
         `.storage.remaining_bytes` is refused with a 402.
 
         Args:
-            org_id: The organization's id or slug.
+            org_id: Organization slug (or ID), such as `"acme"`.
 
         Example:
             >>> client.usage.get(org_id).storage.remaining_bytes
