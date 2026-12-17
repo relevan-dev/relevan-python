@@ -27,3 +27,4 @@
 ## Integrations
 
 - [hermes_relevan](https://github.com/relevan-dev/relevan-python/tree/main/integrations/hermes_relevan): a memory provider for Hermes Agent. It searches a Relevan index before each turn and sends feedback on the results the reply used. It is a separate Hermes plugin, not part of the `relevan` package.
+- [llama-index-retrievers-relevan](https://github.com/relevan-dev/relevan-python/tree/main/integrations/llama-index-retrievers-relevan): a LlamaIndex retriever (`llama_index.retrievers.relevan`) and agent tools. It sends an `llm_judgment` for each result an answer cites by default. It is a separate PyPI package, not part of the `relevan` package.

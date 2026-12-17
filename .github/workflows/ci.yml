@@ -39,6 +39,33 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: uv run --no-project --with ../.. --with pytest --with respx pytest
 
+  llama-index:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    defaults:
+      run:
+        working-directory: integrations/llama-index-retrievers-relevan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy llama_index tests
+      - run: uv run pytest
+      - run: uv build
+      - run: uvx twine check --strict dist/*
+      - name: Import the wheel with relevan from PyPI
+        run: |
+          uv venv /tmp/llama-index-check
+          uv pip install --python /tmp/llama-index-check dist/*.whl
+          /tmp/llama-index-check/bin/python -c "from llama_index.retrievers.relevan import RelevanRetriever, INTEGRATION; print(INTEGRATION)"
+
   package:
     runs-on: ubuntu-latest
     steps:
