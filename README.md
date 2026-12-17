@@ -146,6 +146,10 @@ has its own README and its own dependencies.
 
 - [`integrations/hermes_relevan`](integrations/hermes_relevan): a memory
   provider for Hermes Agent, with feedback on the results each reply used.
+- [`integrations/llama-index-retrievers-relevan`](integrations/llama-index-retrievers-relevan):
+  a LlamaIndex retriever and agent tools, published as
+  `llama-index-retrievers-relevan`. It sends feedback on the results each
+  answer cites by default.
 - `relevan.integrations.langchain`: a LangChain `BaseRetriever` for Relevan
   search, with the feedback loop built in. Install with
   `pip install "relevan[langchain]"`. Maintained by
