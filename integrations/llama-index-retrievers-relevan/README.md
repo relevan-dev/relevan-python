@@ -121,7 +121,9 @@ person's click above an agent's judgment.
 In a web app, the page sends the ids back to a click route:
 
 ```python
-retriever.report_click(object_id=body["objectId"], query_id=body["queryId"], position=body["position"])
+retriever.report_click(
+    object_id=body["objectId"], query_id=body["queryId"], position=body["position"]
+)
 ```
 
 ### Conversions
@@ -143,18 +145,18 @@ It never raises.
 
 ```python
 RelevanRetriever(
-    index="docs",                # default: RELEVAN_INDEX
-    org="acme",                  # default: RELEVAN_ORG, else the key's organization
-    api_key="...",               # default: RELEVAN_API_KEY
-    base_url=None,               # default: RELEVAN_API_URL, else production
-    similarity_top_k=4,          # 1 to 100
+    index="docs",  # default: RELEVAN_INDEX
+    org="acme",  # default: RELEVAN_ORG, else the key's organization
+    api_key="...",  # default: RELEVAN_API_KEY
+    base_url=None,  # default: RELEVAN_API_URL, else production
+    similarity_top_k=4,  # 1 to 100
     filters=[{"field": "lang", "value": "en"}],
-    partition=None,              # the one partition to search
-    session_id=None,             # the conversation id
-    customer_id=None,            # a stable id of the end user
-    content_fields=None,         # the fields in each node's text
-    url_field="url",             # the field that holds each result's link
-    source=None,                 # "eval" for test runs
+    partition=None,  # the one partition to search
+    session_id=None,  # the conversation id
+    customer_id=None,  # a stable id of the end user
+    content_fields=None,  # the fields in each node's text
+    url_field="url",  # the field that holds each result's link
+    source=None,  # "eval" for test runs
     feedback=True,
 )
 ```
