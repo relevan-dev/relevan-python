@@ -19,7 +19,7 @@ jobs:
             echo "Tag ${GITHUB_REF_NAME} does not match version ${version} in pyproject.toml" >&2
             exit 1
           fi
-      - run: uv sync --locked --extra dev
+      - run: uv sync --locked --extra dev --extra langchain
       - run: uv run ruff check .
       - run: uv run mypy src
       - run: uv run pytest
