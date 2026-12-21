@@ -1,0 +1,55 @@
+name: Publish llama-index-retrievers-relevan
+
+on:
+  push:
+    tags: ["llama-index-retrievers-relevan-v*"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: integrations/llama-index-retrievers-relevan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+      - name: Check the tag matches the package version
+        run: |
+          version="$(uv version --short)"
+          if [ "${GITHUB_REF_NAME}" != "llama-index-retrievers-relevan-v${version}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match version ${version} in pyproject.toml" >&2
+            exit 1
+          fi
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy llama_index tests
+      - run: uv run pytest
+      - run: uv build --no-sources
+      - run: uvx twine check --strict dist/*
+      - name: Import the wheel with relevan from PyPI in a clean environment
+        run: |
+          uv venv /tmp/wheel-check
+          uv pip install --python /tmp/wheel-check dist/*.whl
+          /tmp/wheel-check/bin/python -c "from llama_index.retrievers.relevan import RelevanRetriever, INTEGRATION; print(INTEGRATION)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: integrations/llama-index-retrievers-relevan/dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/llama-index-retrievers-relevan/
+    permissions:
+      id-token: write # PyPI trusted publishing (OIDC); no stored token
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
