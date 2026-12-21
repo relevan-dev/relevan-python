@@ -2,8 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
-## 0.2.2 - Unreleased
+## 0.2.2 - 2026-12-21
 
+- `relevan.integrations.langchain` is a LangChain retriever,
+  `RelevanRetriever`, sync and async, with `send_click`, `send_judgment`,
+  `send_search_judgment`, and `send_conversion` built in. Install it with
+  `pip install "relevan[langchain]"`. Each request sends
+  `X-Relevan-Integration: langchain/0.1.0`.
 - `client.beta.send_feedback`, sync and async, no longer emits
   `RelevanBetaWarning`. Feedback is a required part of each integration, and
   the warning on every call read as "optional". The feedback endpoint is
