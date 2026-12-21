@@ -207,6 +207,17 @@ The feedback route is `/v1-beta`. `FEEDBACK_API_VERSION` in
 [`_api.py`](llama_index/retrievers/relevan/_api.py) holds it, and is the one
 change when the route moves to `/v1`.
 
+## Releasing
+
+Releases go to PyPI from the `Publish llama-index-retrievers-relevan` workflow
+([`publish-llama-index.yml`](../../.github/workflows/publish-llama-index.yml))
+through trusted publishing, so the repository stores no PyPI token.
+
+1. Set `version` in `pyproject.toml` and add a `CHANGELOG.md` section for it.
+2. Merge to `main`.
+3. Tag the merge commit `llama-index-retrievers-relevan-v<version>` and push
+   the tag. The workflow fails if the tag and `pyproject.toml` disagree.
+
 ## License
 
 Apache-2.0

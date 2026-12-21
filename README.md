@@ -216,6 +216,10 @@ so the repository stores no PyPI token.
 3. Tag the merge commit `v<version>` and push the tag. The workflow fails
    if the tag and `pyproject.toml` disagree.
 
+`llama-index-retrievers-relevan` releases the same way from its own workflow
+on `llama-index-retrievers-relevan-v<version>` tags; see its
+[README](integrations/llama-index-retrievers-relevan/README.md#releasing).
+
 ## License
 
 Apache-2.0
