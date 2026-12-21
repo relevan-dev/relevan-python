@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 - Unreleased
+## 0.1.0 - 2026-12-21
 
 - `RelevanRetriever`, a LlamaIndex retriever over Relevan search, sync and
   async. Each node carries `query_id` and `position` in its metadata.
