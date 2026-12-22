@@ -5,8 +5,9 @@ a chat, an agent run, or any other top-level span. It keeps the Relevan
 results that the run retrieved and the text that the run's LLM calls wrote.
 When the run ends, it sends an `llm_judgment` with grade 2 for each result
 that the text cites: by URL, by `[id]`, or by source number for a
-`CitationQueryEngine`. A run that fails sends nothing, and a result that is
-retrieved but not cited gets no judgment.
+`CitationQueryEngine`. In the answer of a `CitationQueryEngine`, `[1]` is the
+first source, never the result whose id is `1`. A run that fails sends
+nothing, and a result that is retrieved but not cited gets no judgment.
 
 The requests go out on a background thread, so a query does not wait for
 them. Call `flush()` before a short-lived process, such as a serverless
@@ -31,6 +32,7 @@ from llama_index.core.instrumentation.events.retrieval import RetrievalEndEvent
 from llama_index.core.instrumentation.events.synthesis import SynthesizeEndEvent
 from llama_index.core.instrumentation.span import SimpleSpan
 from llama_index.core.instrumentation.span_handlers import BaseSpanHandler
+from llama_index.core.schema import NodeWithScore
 from pydantic import PrivateAttr
 
 from ._citations import cited, numbered_citations
@@ -52,6 +54,7 @@ class _Run:
     results: dict[tuple[str, str, str, str], ResultRef] = field(default_factory=dict)
     texts: list[str] = field(default_factory=list)
     numbered: dict[tuple[str, str, str, str], ResultRef] = field(default_factory=dict)
+    numbered_sources: bool = False
     spans: set[str] = field(default_factory=set)
 
 
@@ -214,13 +217,10 @@ class RelevanFeedbackHandler:
         else:
             text = _response_text(response) or str(getattr(response, "response_txt", "") or "")
         run = _Run(texts=[text] if text else [])
+        if nodes is None:
+            nodes = getattr(response, "source_nodes", None) or []
         with self._lock:
-            for node in (
-                nodes if nodes is not None else (getattr(response, "source_nodes", None) or [])
-            ):
-                ref = self._tracked(node)
-                if ref is not None:
-                    run.results[ref.key] = ref
+            self._collect_sources(run, text, nodes)
         return self._judge(run)
 
     # ---------- spans ----------
@@ -290,14 +290,25 @@ class RelevanFeedbackHandler:
         if not text:
             return
         run.texts.append(text)
+        self._collect_sources(run, text, getattr(response, "source_nodes", None) or [])
+
+    def _collect_sources(self, run: _Run, text: str, nodes: Sequence[Any]) -> None:
+        """Keep the results of an answer's source nodes, and the sources it cites by number.
+
+        A `CitationQueryEngine` starts the text of its n-th source node with
+        `Source n:`, and the model cites that node as `[n]`.
+        """
         numbers = numbered_citations(text)
-        for number, node in enumerate(getattr(response, "source_nodes", None) or [], start=1):
+        for number, node in enumerate(nodes, start=1):
             ref = self._tracked(node)
             if ref is None:
                 continue
             run.results[ref.key] = ref
-            if number in numbers and node.node.get_content().startswith(f"Source {number}:"):
-                run.numbered[ref.key] = ref
+            inner = node.node if isinstance(node, NodeWithScore) else node
+            if inner.get_content().startswith(f"Source {number}:"):
+                run.numbered_sources = True
+                if number in numbers:
+                    run.numbered[ref.key] = ref
 
     # ---------- sending ----------
 
@@ -308,7 +319,8 @@ class RelevanFeedbackHandler:
         # A result that several searches returned counts once, for the last of
         # them, as in the JavaScript integrations.
         latest: dict[tuple[str, str, str], ResultRef] = {}
-        for ref in cited("\n".join(run.texts), run.results.values()):
+        text = "\n".join(run.texts)
+        for ref in cited(text, run.results.values(), numbered=run.numbered_sources):
             latest.pop((ref.org_id, ref.index, ref.object_id), None)
             latest[(ref.org_id, ref.index, ref.object_id)] = ref
         for ref in latest.values():

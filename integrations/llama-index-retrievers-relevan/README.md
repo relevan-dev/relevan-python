@@ -91,11 +91,16 @@ a real index with Claude.
   keeps the Relevan results the run retrieved and the text its LLM calls
   wrote. When the run ends, it judges the results that the text cites.
 - **What counts as cited.** The answer holds the result's URL, with or
-  without `https://`, or its id in brackets, such as `[p284]`. With a
-  `CitationQueryEngine`, a source number such as `[2]` also counts. Each
-  node shows the model its `id`, `title` and `url`, so the model can cite
-  them. A result the answer does not cite gets no judgment. A result that
-  several searches returned counts once, for the last search.
+  without `https://`, or its id as a whole token in brackets, such as
+  `[p284]` or `[p284, p1604]`. Only an absolute URL with a host counts: a
+  relative link such as `/pricing` never does. Each node shows the model its
+  `id`, `title` and `url`, so the model can cite them. A result the answer
+  does not cite gets no judgment. A result that several searches returned
+  counts once, for the last search.
+- **Numbered sources.** A `CitationQueryEngine` numbers its sources, and
+  `[2]` in its answer is the second source, never the result whose id is
+  `2`. Elsewhere, `[2]` is the id `2`, unless the second result has another
+  id: then `[2]` may be a footnote, and it cites nothing.
 - **Tell the model to cite.** An answer that paraphrases without citing
   sends no `llm_judgment`. Use a `CitationQueryEngine`, or ask for citations
   in the prompt.
