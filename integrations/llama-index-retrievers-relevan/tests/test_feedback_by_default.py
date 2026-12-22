@@ -92,6 +92,20 @@ def test_citation_query_engine_numbers(api: FakeApi, handler: RelevanFeedbackHan
     assert bodies == [judgment(api, "p284", 0), judgment(api, "p1604", 1)]
 
 
+def test_citation_query_engine_numbers_with_numeric_ids(
+    api: FakeApi, handler: RelevanFeedbackHandler
+) -> None:
+    api.ids = ["3", "1", "2"]
+    engine = CitationQueryEngine(
+        retriever=make_retriever(handler), llm=ScriptedLLM(answer="Velvet is used [1].")
+    )
+
+    engine.query("turquoise velvet chair")
+    assert handler.flush(timeout=5)
+
+    assert api.feedback_bodies() == [judgment(api, "3", 0)]
+
+
 def test_uncited_answer_sends_nothing(api: FakeApi, handler: RelevanFeedbackHandler) -> None:
     engine = RetrieverQueryEngine.from_args(
         make_retriever(handler), llm=ScriptedLLM(answer="Several velvet chairs match.")
