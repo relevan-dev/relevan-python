@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- In the answer of a `CitationQueryEngine`, `[n]` cites the n-th source only,
+  also through `report_cited`. It no longer cites the result whose id is `n`.
+- A bracketed number that may be a footnote for another result cites nothing.
+- A bracketed id counts only as a whole token, and not as the text of a
+  Markdown link.
+- Only an absolute URL with a host counts as cited, on URL boundaries.
+
 ## 0.1.0 - 2026-12-21
 
 - `RelevanRetriever`, a LlamaIndex retriever over Relevan search, sync and
