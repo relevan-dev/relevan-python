@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+from typing import Any
 
+import pytest
 from llama_index.retrievers.relevan import RelevanFeedbackHandler, RelevanToolSpec, ResultGrade
 
 from .conftest import PRODUCT_URL, FakeApi, make_retriever
@@ -69,6 +71,31 @@ def test_feedback_for_an_unknown_search(api: FakeApi, handler: RelevanFeedbackHa
 
     assert "Unknown queryId" in spec.relevan_feedback("nope", [ResultGrade(id="p284", grade=2)])
     assert api.feedback.calls == []
+
+
+@pytest.mark.parametrize("bad_grade", [99, -1, True, 1.5, "2"])
+def test_feedback_rejects_a_search_grade_outside_0_to_2(
+    api: FakeApi, handler: RelevanFeedbackHandler, bad_grade: Any
+) -> None:
+    spec = RelevanToolSpec(make_retriever(handler))
+    query_id = json.loads(spec.relevan_search("q"))["queryId"]
+
+    answer = spec.relevan_feedback(query_id, [ResultGrade(id="p284", grade=2)], grade=bad_grade)
+
+    assert answer == f"The judgment was not recorded: grade must be 0, 1 or 2, got {bad_grade!r}."
+    assert api.feedback_bodies() == []
+
+
+async def test_async_feedback_rejects_a_search_grade_outside_0_to_2(
+    api: FakeApi, handler: RelevanFeedbackHandler
+) -> None:
+    spec = RelevanToolSpec(make_retriever(handler))
+    query_id = json.loads(await spec.arelevan_search("q"))["queryId"]
+
+    answer = await spec.arelevan_feedback(query_id, [ResultGrade(id="p284", grade=2)], grade=99)
+
+    assert answer.startswith("The judgment was not recorded")
+    assert api.feedback_bodies() == []
 
 
 async def test_async_tools(api: FakeApi, handler: RelevanFeedbackHandler) -> None:
