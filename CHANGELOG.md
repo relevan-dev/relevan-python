@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+- A retry after a `429` waits at most 60 seconds. A `Retry-After` of `inf`,
+  `nan`, or a negative number waits the default 1 second instead. Before, a
+  `Retry-After` such as `1e12` made the request sleep for that long.
+
 ## 0.2.2 - 2026-12-21
 
 - `relevan.integrations.langchain` is a LangChain retriever,
