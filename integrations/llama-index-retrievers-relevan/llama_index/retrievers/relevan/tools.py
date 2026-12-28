@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 
 from ._api import FeedbackResult, feedback_body
 from ._nodes import ResultRef, require_ref
-from .base import MAX_DESCRIPTION, RelevanRetriever
+from .base import MAX_DESCRIPTION, RelevanRetriever, _check_grade
 
 MAX_REMEMBERED_SEARCHES = 100
 MAX_CONTENT_CHARS = 2000
@@ -119,6 +119,11 @@ class RelevanToolSpec(BaseToolSpec):
         grade: int | None,
         description: str | None,
     ) -> tuple[str, str, dict[str, Any]] | str:
+        if grade is not None:
+            try:
+                grade = _check_grade(grade)
+            except ValueError as error:
+                return f"The judgment was not recorded: {error}."
         refs = self._searches.get(query_id)
         if refs is None:
             return f"Unknown queryId {query_id!r}. Pass the queryId that relevan_search returned."
