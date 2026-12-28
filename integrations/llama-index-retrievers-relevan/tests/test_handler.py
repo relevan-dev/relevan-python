@@ -4,7 +4,12 @@ from __future__ import annotations
 
 from llama_index.core.base.response.schema import StreamingResponse
 from llama_index.core.instrumentation import get_dispatcher
-from llama_index.core.query_engine import RetrieverQueryEngine
+from llama_index.core.query_engine import CitationQueryEngine, RetrieverQueryEngine
+from llama_index.core.query_engine.citation_query_engine import (
+    CITATION_QA_TEMPLATE,
+    CITATION_REFINE_TEMPLATE,
+)
+from llama_index.core.response_synthesizers import get_response_synthesizer
 from llama_index.retrievers.relevan import RelevanFeedbackHandler, get_feedback_handler
 
 from .conftest import FakeApi, ScriptedLLM, make_retriever
@@ -47,6 +52,26 @@ def test_report_cited_with_text_and_nodes(api: FakeApi, handler: RelevanFeedback
     assert handler.report_cited("I picked [p284].", nodes) == 1
     assert handler.flush(timeout=5)
     assert [b["objectId"] for b in api.feedback_bodies()] == ["p284"]
+
+
+def test_report_cited_reads_source_numbers(api: FakeApi, handler: RelevanFeedbackHandler) -> None:
+    api.ids = ["3", "1", "2"]
+    llm = ScriptedLLM(answer="Velvet is used [1].")
+    synthesizer = get_response_synthesizer(
+        llm=llm,
+        text_qa_template=CITATION_QA_TEMPLATE,
+        refine_template=CITATION_REFINE_TEMPLATE,
+        streaming=True,
+    )
+    engine = CitationQueryEngine(make_retriever(handler), llm=llm, response_synthesizer=synthesizer)
+
+    streaming = engine.query("turquoise velvet chair")
+    assert isinstance(streaming, StreamingResponse)
+    text = "".join(streaming.response_gen)
+
+    assert handler.report_cited(text, streaming.source_nodes) == 1
+    assert handler.flush(timeout=5)
+    assert [b["objectId"] for b in api.feedback_bodies()] == ["3"]
 
 
 def test_install_is_idempotent() -> None:

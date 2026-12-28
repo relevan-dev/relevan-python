@@ -52,6 +52,7 @@ class FakeApi:
     def __init__(self, router: respx.MockRouter) -> None:
         self.router = router
         self.feedback_status = 202
+        self.ids: list[str] | None = None
         self.query_ids: list[str] = []
         self.search = router.post(f"{BASE_URL}/v1/{ORG}/indexes/{INDEX}/search").mock(
             side_effect=self._search
@@ -79,7 +80,10 @@ class FakeApi:
         # Each search gets its own queryId, as in the real API.
         query_id = f"{QUERY_ID}{next(_search_numbers)}"
         self.query_ids.append(query_id)
-        return httpx.Response(200, json=search_body(query_id))
+        body = search_body(query_id)
+        for result, object_id in zip(body["results"], self.ids or [], strict=False):
+            result["id"] = object_id
+        return httpx.Response(200, json=body)
 
     @property
     def query_id(self) -> str:
