@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import math
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -9,6 +10,7 @@ import httpx
 
 DEFAULT_MAX_RETRIES = 2
 _DEFAULT_RETRY_AFTER_SECONDS = 1.0
+_MAX_RETRY_AFTER_SECONDS = 60.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,13 +42,21 @@ def parse_rate_limit(headers: Mapping[str, str]) -> RateLimit | None:
 
 
 def _retry_after_seconds(response: httpx.Response) -> float:
+    """The seconds to wait before a retry, at most `_MAX_RETRY_AFTER_SECONDS`.
+
+    A missing, unparseable, negative, or non-finite `Retry-After` waits the
+    default instead, so a bad header cannot make a retry sleep forever.
+    """
     header = response.headers.get("Retry-After")
     if header is None:
         return _DEFAULT_RETRY_AFTER_SECONDS
     try:
-        return max(float(header), 0.0)
+        seconds = float(header)
     except ValueError:
         return _DEFAULT_RETRY_AFTER_SECONDS
+    if not math.isfinite(seconds) or seconds < 0:
+        return _DEFAULT_RETRY_AFTER_SECONDS
+    return min(seconds, _MAX_RETRY_AFTER_SECONDS)
 
 
 class RetryingTransport(httpx.BaseTransport):

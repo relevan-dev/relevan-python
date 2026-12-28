@@ -120,6 +120,8 @@ Each request also sends `User-Agent: relevan-python/<version>`. Pass
 Relevan enforces per-organization rate limits. On a `429`, the client
 retries automatically using the server's `Retry-After` value
 (`max_retries=2` by default, configurable via `Client(max_retries=...)`).
+Each wait is at most 60 seconds. A negative, non-finite, or unparseable
+`Retry-After` waits 1 second instead.
 A `RelevanRateLimitError` is raised only if retries are exhausted.
 
 After each `client.search.search(...)` call, `client.search.last_rate_limit`

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- In the answer of a `CitationQueryEngine`, `[n]` cites the n-th source only,
+  also through `report_cited`. It no longer cites the result whose id is `n`.
+- A bracketed number that may be a footnote for another result cites nothing.
+- A bracketed id counts only as a whole token, and not as the text of a
+  Markdown link.
+- Only an absolute URL with a host counts as cited, on URL boundaries.
 - `relevan_feedback` checks the grade of the whole search. A grade other than
   the integer 0, 1 or 2, such as `99`, `-1`, `True`, `1.5` or `"2"`, sends
   nothing and returns an error to the agent. Before, the tool sent it and
