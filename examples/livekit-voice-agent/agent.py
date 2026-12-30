@@ -87,23 +87,25 @@ class DocsAgent(Agent):
 
     @function_tool
     async def search_docs(self, context: RunContext, query: str) -> str:
-        """Search the Relevan documentation.
+        """Search the documentation.
 
         Args:
-            query: A short search query in the words of the docs, such as "publishable key".
+            query: A short search query in the words of the docs, such as "api keys".
         """
         nodes = await self.retriever.aretrieve(query)
         if not nodes:
             return "No results."
         results = []
         for n in nodes:
-            fields = n.node.metadata["fields"]
-            body = best_passage(str(fields.get("body", "")), query)
-            results.append(
-                f"Page: {fields.get('title', '')}\n{fields.get('description', '')}\n{body}"
-            )
+            fields = n.node.metadata.get("fields", {})
+            parts = [
+                f"Page: {fields['title']}" if fields.get("title") else "",
+                str(fields.get("description") or ""),
+                best_passage(str(fields.get("body") or ""), query),
+            ]
+            results.append("\n".join(part for part in parts if part))
         logger.info("search_docs %r -> %s", query, [n.node.metadata.get("url") for n in nodes])
-        return "\n\n---\n\n".join(results)
+        return "\n\n---\n\n".join(r for r in results if r) or "No results."
 
 
 server = AgentServer()
