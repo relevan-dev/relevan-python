@@ -158,6 +158,12 @@ has its own README and its own dependencies.
   [Omons Wisdom](https://github.com/OsasDTEch). See the
   [LangChain section](#langchain) below.
 
+`examples/` holds small apps that show an integration end to end:
+
+- [`examples/livekit-voice-agent`](examples/livekit-voice-agent): a LiveKit
+  voice agent that answers questions from your docs site, with
+  `llama-index-retrievers-relevan` as its retrieval tool.
+
 ### LangChain
 
 ```bash
