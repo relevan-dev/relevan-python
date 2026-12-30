@@ -44,13 +44,17 @@ INSTRUCTIONS = (
 
 
 def best_passage(text: str, query: str, limit: int = PASSAGE_CHARS) -> str:
-    """Return the window of `text`, at most `limit` characters, that holds the most query terms."""
+    """Return the window of `text`, at most `limit` characters, that holds the most query terms.
+
+    When no line holds a query term, return the start of the text. Among windows
+    with the same score, the earliest wins.
+    """
     if len(text) <= limit:
         return text
     terms = {t for t in re.findall(r"\w+", query.lower()) if len(t) > 2}
     lines = [line[: limit - 1] for line in text.splitlines() if line.strip()]
     scores = [sum(term in line.lower() for term in terms) for line in lines]
-    best = (-1, 0, 0)
+    best_score, best_start = 0, 0
     start, size, score = 0, 0, 0
     for end, line in enumerate(lines):
         size += len(line) + 1
@@ -59,9 +63,16 @@ def best_passage(text: str, query: str, limit: int = PASSAGE_CHARS) -> str:
             size -= len(lines[start]) + 1
             score -= scores[start]
             start += 1
-        if score > best[0]:
-            best = (score, start, end + 1)
-    return "\n".join(lines[best[1] : best[2]])
+        if score > best_score:
+            best_score, best_start = score, start
+    window: list[str] = []
+    size = 0
+    for line in lines[best_start:]:
+        size += len(line) + 1
+        if size > limit:
+            break
+        window.append(line)
+    return "\n".join(window)
 
 
 class DocsAgent(Agent):
