@@ -35,8 +35,8 @@ PASSAGE_CHARS = 1200
 """The most text the LLM sees from one result. A crawled page can be 60k characters."""
 
 INSTRUCTIONS = (
-    "You are a voice assistant for the Relevan documentation. Answer only from what "
-    "search_docs returns, and call it for every question about Relevan. Speak in one to "
+    "You are a voice assistant for a documentation site. Answer only from what "
+    "search_docs returns, and call it for every question about the product. Speak in one to "
     "three short sentences, with no lists, no markdown, no URLs, and no code. Name the "
     "page you used, such as 'the Site Search guide'. If the results do not answer the "
     "question, say so and suggest a page to read."
@@ -123,7 +123,7 @@ async def entrypoint(ctx: JobContext) -> None:
 
     session: AgentSession = AgentSession(preemptive_generation=True)
     await session.start(agent=DocsAgent(retriever), room=ctx.room)
-    await session.say("Hi! Ask me anything about Relevan.", allow_interruptions=False)
+    await session.say("Hi! Ask me anything about the docs.", allow_interruptions=False)
 
 
 if __name__ == "__main__":

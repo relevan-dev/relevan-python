@@ -161,7 +161,7 @@ has its own README and its own dependencies.
 `examples/` holds small apps that show an integration end to end:
 
 - [`examples/livekit-voice-agent`](examples/livekit-voice-agent): a LiveKit
-  voice agent that answers questions from docs.relevan.dev, with
+  voice agent that answers questions from your docs site, with
   `llama-index-retrievers-relevan` as its retrieval tool.
 
 ### LangChain

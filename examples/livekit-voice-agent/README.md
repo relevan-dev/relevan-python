@@ -8,32 +8,34 @@ It is modeled on LiveKit's
 [`llamaindex-rag`](https://github.com/livekit/agents/tree/main/examples/voice_agents/llamaindex-rag)
 example, with Relevan in place of a local vector index.
 
-The demo index is `docs-relevan-dev`: the pages of
-[docs.relevan.dev](https://docs.relevan.dev), crawled from its sitemap.
+The agent searches an index of your own docs. Relevan runs the same setup
+for [docs.relevan.dev](https://docs.relevan.dev), in the index
+`docs-relevan-dev` of the organization `relevan-dev`.
 
 ## Setup
 
 You need Python 3.11 or later, [uv](https://docs.astral.sh/uv/), a
-[LiveKit Cloud](https://cloud.livekit.io) project, and a Relevan read key.
+[LiveKit Cloud](https://cloud.livekit.io) project, and a
+[Relevan](https://relevan.dev) organization.
 
-1. Copy the environment file: `cp .env.example .env`.
-2. Fill in `.env`. LiveKit Inference runs the speech-to-text, the LLM, and
-   the text-to-speech with your LiveKit keys, so you need no other model key.
+1. Index your docs site: add its sitemap as a source of a new index
+   ([guide](https://docs.relevan.dev/guides/sitemap-sources)). A sitemap
+   source gives each page the `title`, `description`, and `body` fields
+   that the agent reads.
+2. Copy the environment file with `cp .env.example .env`, and fill it in.
+   The Relevan read key comes from your own organization, and `RELEVAN_ORG`
+   and `RELEVAN_INDEX` name your organization and the index of step 1. LiveKit
+   Inference runs the speech-to-text, the LLM, and the text-to-speech with
+   your LiveKit keys, so you need no other model key.
 3. Install: `uv sync`.
-4. Talk to the agent in your terminal: `uv run agent.py console`. Ask
-   "Which key do I use in the browser?"
+4. Talk to the agent in your terminal: `uv run agent.py console`. Ask it a
+   question that your docs answer.
 
 To join a LiveKit room instead, run `uv run agent.py dev` and connect from
-the [Agents Playground](https://agents-playground.livekit.io).
+the [Agents Playground](https://agents-playground.livekit.io). To name your
+product in the answers, change `INSTRUCTIONS` in `agent.py`.
 
-### Use your own docs
-
-Point the agent at any Relevan index whose documents have `title`,
-`description`, and `body` fields, as a sitemap source makes them. To index
-your docs site, add its sitemap as a source
-([guide](https://docs.relevan.dev/guides/sitemap-sources)), then set
-`RELEVAN_ORG` and `RELEVAN_INDEX` in `.env`. Change `INSTRUCTIONS` in
-`agent.py` to name your product.
+To run the tests of `best_passage`: `uv run pytest`.
 
 ## Latency and chunking
 
@@ -50,12 +52,13 @@ the start of its answer. These choices keep retrieval a small part of it:
 - **Chunk at query time.** A sitemap source stores one document per page, and
   an API reference page can hold 60,000 characters. `best_passage` keeps
   the window of at most 1,200 characters (`PASSAGE_CHARS`) that holds the
-  most query terms. The tool output stays under about 4,000 characters, or
+  most query terms. When no line holds a query term, it keeps the start of
+  the page. The tool output stays under about 4,000 characters, or
   1,000 tokens.
 - **Or chunk at index time.** If you load your own documents, one document per
   section ranks better than one per page, because each result is then about
   one topic. Then you can drop `best_passage` and pass the whole body.
-- **Search is fast.** On `docs-relevan-dev`, a warm search took about 50 to
+- **Search is fast.** On `docs-relevan-dev`, the index of docs.relevan.dev, a warm search took about 50 to
   90 ms and the first search of a session about 300 to 550 ms, which includes
   the TLS connection. `best_passage` adds under 5 ms.
 - **Preemptive generation.** `AgentSession(preemptive_generation=True)`
